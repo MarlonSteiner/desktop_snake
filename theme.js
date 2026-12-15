@@ -7,7 +7,7 @@
 
 import { COLORS } from './constants.js';
 
-const STORAGE_KEY = 'marlon-theme';
+const STORAGE_KEY = 'marlon-lamp';
 
 let dark = false;
 
@@ -23,7 +23,9 @@ export function isDark() {
 function apply() {
   document.documentElement.classList.toggle('dark', dark);
   try {
-    localStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light');
+    // sessionStorage, not localStorage: the choice follows the visitor from the
+    // English page to the German one and back, and is gone by their next visit.
+    sessionStorage.setItem(STORAGE_KEY, dark ? 'dark' : 'light');
   } catch {
     // Private browsing, or storage turned off. The theme still works, it just
     // will not be remembered.
@@ -31,21 +33,22 @@ function apply() {
 }
 
 /**
- * Start on whatever the visitor chose last time, or on what their system asks
- * for if they have never chosen here.
+ * Always open light, whatever the visitor's system is set to.
+ *
+ * The lamp is a lamp on a desk, not a theme setting: the page is designed white
+ * and that is what every visit starts on, so the first thing anyone sees is the
+ * page as it is meant to look. Only reaching over and switching the lamp on
+ * turns the lights off, and only for as long as that tab is open.
  */
 export function initTheme() {
   let stored = null;
   try {
-    stored = localStorage.getItem(STORAGE_KEY);
+    stored = sessionStorage.getItem(STORAGE_KEY);
   } catch {
     // See above.
   }
 
-  dark = stored === null
-    ? window.matchMedia('(prefers-color-scheme: dark)').matches
-    : stored === 'dark';
-
+  dark = stored === 'dark';
   apply();
 }
 
